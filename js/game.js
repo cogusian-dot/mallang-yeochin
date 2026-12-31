@@ -12,7 +12,7 @@ let saving = false; async function save(force) { S.t = Date.now(); const o = JSO
 // ── 장면 ──
 const R3 = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' });
 R3.outputEncoding = THREE.sRGBEncoding; R3.toneMapping = THREE.ACESFilmicToneMapping; R3.toneMappingExposure = .93; R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#E3A5AE');
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#E4E0DA');
 const cam = new THREE.PerspectiveCamera(40, .5, .1, 60);
 const hemi = new THREE.HemisphereLight('#FFF6EA', '#D9A98A', .72); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#FFEFD6', 1.05); sun.position.set(3.5, 9, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 7, bottom: -5, near: 1, far: 26 }); sun.shadow.radius = 6; sun.shadow.normalBias = .03; scene.add(sun);
