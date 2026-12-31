@@ -1,14 +1,14 @@
 // 채현이 방
-const ROOM = { L: -4.9, R: 4.5, B: -3, H: 6.6, DOOR: -.72, BEDTOP: .78 };
+const ROOM = { L: -7.9, D2: -6.25, R: 4.5, B: -3, H: 6.6, DOOR: -.72, BEDTOP: .78 };
 function buildRoom(scene) {
   const R = {}, r = grp(scene), wall = M('#F0BFC4', { b: .03, rim: .02 }), wall2 = M('#E3A5AE', { b: .03, rim: .02 }), wood = M('#C98F5E'), woodD = M('#A97046'), cream = M('#FFF6E8');
   // 바닥
-  const fl = add(r, new THREE.PlaneGeometry(9.6, 10), new THREE.MeshStandardMaterial({ roughness: .85, bumpMap: BUMP, bumpScale: .02, map: canvasTex(1024, 1024, (g, w, h) => { const c = ['#DDB083', '#D7A777', '#E3B98D', '#D9AB7D']; for (let y = 0; y < 14; y++) for (let x = -1; x < 6; x++) { g.fillStyle = c[(x * 3 + y * 7 + 30) % 4]; const X = x * 220 + (y % 2) * 110, Y = y * h / 14; g.fillRect(X, Y, 220, h / 14); g.fillStyle = 'rgba(120,70,30,.28)'; g.fillRect(X, Y, 3, h / 14); g.fillRect(X, Y, 220, 3); } }) }), -.2, 0, 2, false); fl.rotation.x = -PI / 2;
+  const fl = add(r, new THREE.PlaneGeometry(12.8, 10), new THREE.MeshStandardMaterial({ roughness: .85, bumpMap: BUMP, bumpScale: .02, map: canvasTex(1024, 1024, (g, w, h) => { const c = ['#DDB083', '#D7A777', '#E3B98D', '#D9AB7D']; for (let y = 0; y < 14; y++) for (let x = -1; x < 8; x++) { g.fillStyle = c[(x * 3 + y * 7 + 30) % 4]; const X = x * 170 + (y % 2) * 85, Y = y * h / 14; g.fillRect(X, Y, 220, h / 14); g.fillStyle = 'rgba(120,70,30,.28)'; g.fillRect(X, Y, 3, h / 14); g.fillRect(X, Y, 220, 3); } }) }), -1.7, 0, 2, false); fl.rotation.x = -PI / 2;
   // 벽 (문 구멍)
   const dw = 1.6, dh = 3.1, w = (x0, x1, y0, y1, m = wall) => box(r, m, x1 - x0, y1 - y0, .2, (x0 + x1) / 2, (y0 + y1) / 2, ROOM.B - .1, .01).castShadow = false;
-  w(ROOM.L, ROOM.DOOR - dw / 2, 0, ROOM.H); w(ROOM.DOOR + dw / 2, ROOM.R, 0, ROOM.H); w(ROOM.DOOR - dw / 2, ROOM.DOOR + dw / 2, dh, ROOM.H);
+  w(ROOM.L, ROOM.D2 - dw / 2, 0, ROOM.H); w(ROOM.D2 + dw / 2, ROOM.DOOR - dw / 2, 0, ROOM.H); w(ROOM.D2 - dw / 2, ROOM.D2 + dw / 2, dh, ROOM.H); w(ROOM.DOOR + dw / 2, ROOM.R, 0, ROOM.H); w(ROOM.DOOR - dw / 2, ROOM.DOOR + dw / 2, dh, ROOM.H);
   for (const x of [ROOM.L - .1, ROOM.R + .1]) box(r, wall2, .2, ROOM.H, 10, x, ROOM.H / 2, 2, .01).castShadow = false;
-  for (const [a, b] of [[ROOM.L, ROOM.DOOR - dw / 2 - .1], [ROOM.DOOR + dw / 2 + .1, ROOM.R]]) box(r, cream, b - a, .24, .09, (a + b) / 2, .12, ROOM.B + .04, .03);
+  for (const [a, b] of [[ROOM.L, ROOM.D2 - dw / 2 - .1], [ROOM.D2 + dw / 2 + .1, ROOM.DOOR - dw / 2 - .1], [ROOM.DOOR + dw / 2 + .1, ROOM.R]]) box(r, cream, b - a, .24, .09, (a + b) / 2, .12, ROOM.B + .04, .03);
   box(r, cream, .09, .24, 8, ROOM.L + .04, .12, 1, .03); box(r, cream, .09, .24, 8, ROOM.R - .04, .12, 1, .03);
   // 화장실
   const ba = R.bath = grp(r, ROOM.DOOR, 0, ROOM.B - .2), tile = M('#CFEBEA', { em: '#CFEBEA', ei: .25 });
@@ -18,6 +18,14 @@ function buildRoom(scene) {
   R.door = grp(r, ROOM.DOOR - dw / 2 + .02, 0, ROOM.B + .02); const dm = M('#A6D6C6'); box(R.door, dm, dw - .04, dh - .04, .1, dw / 2 - .02, dh / 2, 0, .04); for (const y of [.85, 2.1]) box(R.door, M('#8FC7B4'), dw - .4, 1, .05, dw / 2 - .02, y, .04, .05); ell(R.door, M('#FFD36B', { r: .3 }), .07, .07, .07, dw - .2, 1.45, .11);
   R.sign = canvasTex(256, 96, () => {}); R.setSign = busy => R.sign.redraw((g, w, h) => { g.fillStyle = busy ? '#F06A5B' : '#FFF6E8'; g.fillRect(0, 0, w, h); g.fillStyle = busy ? '#fff' : '#7A5C48'; g.font = "52px Jua, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(busy ? '사용 중' : '화장실', w / 2, h / 2 + 3); });
   R.setSign(false); plane(R.door, R.sign, .62, .23, dw / 2 - .02, 2.8, .062); R.doorOpen = 0; R.doorT = 0;
+  // 방문과 바깥(눈 오는 날)
+  { const X = ROOM.D2; box(r, frame, .13, dh + .12, .3, X - dw / 2 - .04, dh / 2, ROOM.B + .02, .04); box(r, frame, .13, dh + .12, .3, X + dw / 2 + .04, dh / 2, ROOM.B + .02, .04); box(r, frame, dw + .22, .14, .3, X, dh + .05, ROOM.B + .02, .04);
+    const o = R.out = grp(r, X, 0, ROOM.B - .2); plane(o, canvasTex(256, 320, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#A9BEDC'); q.addColorStop(1, '#EAF1FA'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#C3A9A0'; g.fillRect(20, 120, 76, 130); g.fillStyle = '#A8B8A6'; g.fillRect(150, 90, 86, 160); g.fillStyle = '#FFE9B0'; for (const [x, y] of [[34, 140], [66, 140], [34, 180], [168, 112], [202, 112], [168, 152], [202, 192]]) g.fillRect(x, y, 18, 22); g.fillStyle = '#fff'; g.fillRect(14, 112, 88, 12); g.fillRect(144, 82, 98, 12); g.beginPath(); g.ellipse(128, 292, 190, 62, 0, 0, 7); g.fill(); for (let i = 0; i < 70; i++) { g.beginPath(); g.arc((i * 89) % w, (i * 61) % h, 1.5 + i % 4, 0, 7); g.fill(); } }), 4.2, 4.4, 0, 1.9, -2.9, { em: .7 }); box(o, M('#F6FAFF', { em: '#E6F0FC', ei: .3 }), 4.2, .04, 3, 0, 0, -1.5, .01); R.flakes = []; for (let i = 0; i < 40; i++) R.flakes.push(ell(o, M('#FFFFFF', { em: '#FFFFFF', ei: .5, nb: 1 }), .035, .035, .035, rand(-1.2, 1.2), rand(0, 3.4), rand(-2.6, -.3)));
+    const d = R.door2 = grp(r, X - dw / 2 + .02, 0, ROOM.B + .02), m1 = M('#FBE7D3'), m2 = M('#F4D3BC'); box(d, m1, dw - .04, dh - .04, .1, dw / 2 - .02, dh / 2, 0, .04); for (const y of [.8, 1.95]) box(d, m2, dw - .4, .95, .05, dw / 2 - .02, y, .04, .05); ell(d, M('#FFD36B', { r: .3 }), .07, .07, .07, dw - .2, 1.42, .11);
+    plane(d, canvasTex(300, 100, (g, w, h) => { g.fillStyle = '#FFF9F1'; g.fillRect(0, 0, w, h); g.strokeStyle = '#F0A0B4'; g.lineWidth = 8; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#B0566E'; g.font = '50px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('채현이 방', w / 2, h / 2 + 3); }), .82, .27, dw / 2 - .02, 2.72, .062);
+    const mt = box(r, M('#D98C86', { b: .06 }), 1.3, .05, .7, X, .03, -2.3, .03); box(mt, M('#FFF3E4'), 1.1, .02, .5, 0, .025, 0, .01); for (const s of [-1, 1]) { ell(r, M('#F3F1EE'), .11, .08, .2, X + 1.05 + s * .14, .09, -2.55); }
+    box(r, woodD, 1.0, .12, .08, -7.38, 2.55, ROOM.B + .05, .03); for (const x of [-7.68, -7.38, -7.08]) ell(r, M('#FFD36B', { r: .3 }), .045, .045, .09, x, 2.5, ROOM.B + .13);
+    R.door2Hit = add(d, new THREE.BoxGeometry(dw, dh, .2), new THREE.MeshBasicMaterial(), dw / 2, dh / 2, .05, false); R.door2Hit.visible = false; R.d2 = 0; R.d2T = 0; R.out.visible = false; }
   // 창문
   const wx = -3.45; R.sky = canvasTex(256, 256, () => {}); plane(r, R.sky, 1.7, 1.7, wx, 3.55, ROOM.B + .012, { em: .75 });
   R.setSky = h => R.sky.redraw((g, w, H) => {
@@ -72,7 +80,7 @@ function buildRoom(scene) {
   box(r, wood, 1.9, .1, .42, 3.15, 4.95, ROOM.B + .22, .04); const tr = grp(r, 2.55, 5.0, ROOM.B + .24), go = M('#FFCB45', { r: .3, m: .25 }); puck(tr, woodD, .16, .1, 0, .05, 0, .03); cyl(tr, go, .04, .06, .16, 0, .16, 0); ell(tr, go, .16, .17, .16, 0, .36, 0); for (const s of [-1, 1]) add(tr, new THREE.TorusGeometry(.07, .02, 6, 16), go, s * .17, .37, 0);
   const sl = grp(r, 3.15, 5.0, ROOM.B + .24); ell(sl, M('#7CC6F2'), .2, .17, .18, 0, .15, 0); for (const s of [-1, 1]) ell(sl, M('#3A2320'), .02, .03, .02, s * .06, .17, .165); const gem = add(r, new THREE.OctahedronGeometry(.17), M('#8FD6FF', { r: .15, em: '#4BA8E8', ei: .3 }), 3.75, 5.22, ROOM.B + .24); gem.scale.y = 1.3; R.gem = gem;
   // LED 띠·러그·쓰레기통·아령
-  R.led = box(r, M('#FFA6C0', { em: '#FF7FA8', ei: 1.2, nb: 1, own: 1 }), 9.2, .05, .05, -.2, 6.15, ROOM.B + .05, .02); R.led.castShadow = false;
+  R.led = box(r, M('#FFA6C0', { em: '#FF7FA8', ei: 1.2, nb: 1, own: 1 }), 9.2, .05, .05, -.2, 6.15, ROOM.B + .05, .02); R.led.scale.x = 1.33; R.led.position.x = -1.7; R.led.castShadow = false;
   const rug = puck(r, '#FFF3EC', 1.75, .07, 0, .035, .75, .035); puck(r, '#F7A8B8', 1.45, .075, 0, .038, .75, .035); puck(r, '#FFF1DA', 1.12, .08, 0, .042, .75, .035);
   ell(r, M('#FF8FA6', { r: .4 }), .4, .4, .4, 3.75, .4, 1.15); const bs = cyl(r, '#8FB8E8', .24, .19, .5, 1.62, .25, -1.85); 
   // 철봉(운동할 때 등장)
