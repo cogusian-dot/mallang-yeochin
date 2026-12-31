@@ -29,6 +29,16 @@ function drawPhoneGame(g, w, h, t, m) {
   g.fillStyle = 'rgba(12,22,34,.75)'; g.fillRect(w / 2 - 40, 0, 80, 22); g.font = '16px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#8CC6FF'; g.fillText(m.a, w / 2 - 19, 12); g.fillStyle = '#fff'; g.fillText(':', w / 2, 11); g.fillStyle = '#FF8F86'; g.fillText(m.b, w / 2 + 19, 12);
   if (P === 'win' || P === 'lose') { const W = P === 'win'; g.fillStyle = W ? 'rgba(20,50,110,.66)' : 'rgba(20,20,28,.78)'; g.fillRect(0, 0, w, h); if (W) { g.save(); g.translate(w / 2, h / 2); g.rotate(t * .4); g.fillStyle = 'rgba(255,222,120,.3)'; for (let i = 0; i < 10; i++) { g.rotate(PI / 5); g.beginPath(); g.moveTo(0, 0); g.lineTo(-22, -210); g.lineTo(22, -210); g.fill(); } g.restore(); } const k = Math.min(1, m.p * 5); g.save(); g.translate(w / 2, h / 2); g.scale(k, k); g.font = '64px Jua, sans-serif'; g.lineWidth = 11; g.lineJoin = 'round'; g.strokeStyle = W ? '#6A3A08' : '#0E1016'; g.strokeText(W ? '승리' : '패배', 0, 3); g.fillStyle = W ? '#FFE27A' : '#A9B4C8'; g.fillText(W ? '승리' : '패배', 0, 3); g.restore(); }
 }
+// 자기 전에 보는 영상(디저트 먹방)
+function drawVideo(g, w, h, t) {
+  const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#FFE3EA'); q.addColorStop(1, '#FFC4D2'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#E8B98C'; g.fillRect(0, 128, w, h - 128);
+  const b = Math.abs(Math.sin(t * 3)) * 5, x = 128, y = 128 - b; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, 134, 66, 13, 0, 0, 7); g.fill();
+  for (const [c, a, k] of [['#FFE9B8', 0, 22], ['#FFFFFF', 22, 9], ['#FF8FA6', 31, 6], ['#FFE9B8', 37, 20], ['#FFFFFF', 57, 12]]) { g.fillStyle = c; g.fillRect(x - 42, y - a - k, 84, k + 1); }
+  for (const s of [-24, 0, 24]) { g.fillStyle = '#F2466A'; g.beginPath(); g.moveTo(x + s - 10, y - 74); g.quadraticCurveTo(x + s, y - 98, x + s + 10, y - 74); g.quadraticCurveTo(x + s, y - 58, x + s - 10, y - 74); g.fill(); g.fillStyle = '#6FAE55'; g.fillRect(x + s - 6, y - 88, 12, 4); }
+  const f = (t * .5) % 1, fx = 252 - Math.sin(f * Math.PI) * 66, fy = 70 + Math.sin(f * Math.PI) * 22; g.strokeStyle = '#9AA0AE'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + 60, fy - 36); g.stroke();
+  g.fillStyle = '#3A2320'; g.font = '24px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('딸기케이크 먹방', w / 2, 20);
+  g.fillStyle = 'rgba(40,20,20,.35)'; g.fillRect(14, h - 15, w - 28, 5); g.fillStyle = '#F0506A'; g.fillRect(14, h - 15, (w - 28) * ((t * .06) % 1), 5); g.beginPath(); g.arc(14 + (w - 28) * ((t * .06) % 1), h - 12.5, 6, 0, 7); g.fill();
+}
 const PROBLEMS = [
   ['candid 가 무슨 뜻이야?', ['숨김없이 말하는 느낌이에요', '비슷한 말은 frank, honest'], '솔직한'],
   ['Having eaten 은 뭐야?', ['접속사와 주어가 빠졌어요', '먹은 게 더 먼저 일어난 일'], '완료 분사구문'],

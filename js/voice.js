@@ -16,7 +16,7 @@ const Voice = {
     use(deviceVoice()); // 클로드 목소리를 쓰면 앱이 스피커 버튼을 하나 더 띄워서 기기 목소리만 써요
   },
   clean(s) { // 글자 그대로 읽으면 이상한 것들 다듬기
-    return s.replace(/\([^)]*\)/g, '').replace(/([가-힣])([ㅏ-ㅣ]+)/g, (_, c, v) => c + '아'.repeat(Math.min(2, v.length))).replace(/[ㄱ-ㅎㅏ-ㅣ]+/g, ' ').replace(/[;~—"“”]+/g, ' ').replace(/^\s*(\d+)\.\s/, '$1번. ').replace(/([.!?…])\n+/g, '$1 ').replace(/\n+/g, '. ').replace(/\s+([.!?…,])/g, '$1').replace(/\s+/g, ' ').trim();
+    return s.replace(/\([^)]*\)/g, '').replace(/[\u2600-\u27BF\uFE0F]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g, ' ').replace(/([가-힣])([ㅏ-ㅣ]+)/g, (_, c, v) => c + '아'.repeat(Math.min(2, v.length))).replace(/[ㄱ-ㅎㅏ-ㅣ]+/g, ' ').replace(/[;~—"“”]+/g, ' ').replace(/^\s*(\d+)\.\s/, '$1번. ').replace(/([.!?…])\n+/g, '$1 ').replace(/\n+/g, '. ').replace(/\s+([.!?…,])/g, '$1').replace(/\s+/g, ' ').trim();
   },
   say(text, chat) {
     const now = performance.now(), s = this.clean(text); if (!this.t || !this.name || !Sound.on || document.hidden || now < this.wait || !/[가-힣A-Za-z0-9]/.test(s) || /^\d+!?$/.test(s)) return;
