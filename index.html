@@ -58,6 +58,7 @@ button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;touch-act
 <div id="hint">머리, 볼, 입술, 배, 무릎을 만져보세요</div>
 <style>
 #b-voice{position:absolute;right:14px;bottom:100%;margin-bottom:8px;height:44px;padding:0 15px 1px 11px;border-radius:99px;display:flex;align-items:center;gap:6px;font-size:15px;color:#7A5C48;background:rgba(255,250,242,.86);box-shadow:inset 0 2px 0 #fff,0 5px 14px -4px rgba(50,28,12,.45)}#b-voice svg{width:22px;height:22px}#b-voice[aria-pressed=true]{background:#FFD0DA;color:#6B3414}#b-voice[aria-pressed=true] .m,#b-voice[aria-pressed=false] .w{display:none}.tray{z-index:1}
+#b-visit[hidden]{display:none!important}#b-visit{position:absolute;left:14px;bottom:100%;margin-bottom:8px;height:44px;padding:0 15px 1px;border-radius:99px;font-size:15px;color:#2F4A7A;background:rgba(228,238,255,.92);box-shadow:inset 0 2px 0 #fff,0 5px 14px -4px rgba(50,28,12,.45)}.chatting #b-visit{visibility:hidden}#bubble.him{background:#EEF4FF}#bubble.him::after{background:#DEE8FA}
 #dock{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 #bar{display:flex;justify-content:space-between;gap:4px;max-width:384px;margin:auto;padding:4px 5px;border-radius:99px;background:rgba(255,250,242,.86);box-shadow:inset 0 2px 0 #fff,0 6px 16px -4px rgba(50,28,12,.45)}
 #bar button{flex:1 1 0;min-width:0;max-width:52px;height:44px;border-radius:99px;background:none;display:grid;place-items:center;transition:transform .16s cubic-bezier(.3,1.8,.5,1)}#bar img{width:38px;height:38px}#bar svg{width:27px;height:27px}#bar span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -69,6 +70,7 @@ button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;touch-act
 #t-food{width:min(calc(100% - 12px),372px)}#t-food button{flex:1 1 0;min-width:0;padding:4px 2px 6px}#t-food b{letter-spacing:-.03em}#t-snack button{padding:4px 14px 6px}#t-food img,#t-snack img{display:block;width:46px;height:40px;object-fit:contain;margin:auto}#t-gym button{display:flex;align-items:center;gap:6px;padding:4px 14px 4px 8px;font-size:15px}#t-gym svg{width:48px;height:32px}
 </style>
 <div id="dock">
+ <button id="b-visit" aria-pressed="false">재혁이 부르기</button>
  <button id="b-voice" hidden aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11a5.5 5.5 0 0 1 11 0c0 3-2 3.5-3 5.5-1 2-1.5 4-4 4a3 3 0 0 1-3-3"/><path d="M8 11a2 2 0 0 1 4 0c0 1.5-1.5 1.7-2 3"/><path class="w" d="M19 6.500a8 8 0 0 1 0 9"/><path class="m" d="m3 3 18 18"/></svg><span></span></button>
  <div id="t-food" class="tray"></div>
  <div id="t-snack" class="tray"></div>
@@ -100,6 +102,7 @@ button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;touch-act
 <script src="js/three.min.js"></script>
 <script src="js/clay.js"></script>
 <script src="js/outfit.js"></script>
+<script src="js/guest.js"></script>
 <script src="js/character.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/watch.js"></script>
@@ -112,5 +115,6 @@ button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;touch-act
 <script src="js/talk.js"></script>
 <script src="js/selfie.js"></script>
 <script src="js/game.js"></script>
+<script src="js/visit.js"></script>
 </body>
 </html>

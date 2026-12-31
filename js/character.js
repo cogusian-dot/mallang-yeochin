@@ -30,7 +30,7 @@ class Character {
     this.sq = 0; this.sqV = 0; this.time = 0; this.blinkT = 2;
     this.face = { eyes: 'open', mouth: 'smile', blush: .35, squish: 0, stL: 0, stR: 0, puff: 0, mess: 0, brow: 0, browA: 0 };
     this.fc = { blush: .45, squish: 0, stL: 0, stR: 0, puff: 0, mess: 0, brow: 0, browA: 0 }; this.fv = { squish: 0, stL: 0, stR: 0 };
-    this.buildBody(); this.buildHead(); this.buildHeartHands(); this.reset(true); this.setLook(DEFAULT_LOOK);
+    this.buildBody(); BoyKit.buildHands(this); this.buildHead(); this.buildHeartHands(); this.reset(true); this.setLook(DEFAULT_LOOK);
   }
   buildBody() {
     const t = this.torso, m = this.mat;
@@ -205,7 +205,7 @@ class Character {
   setSmear(cols, n) { this.smear.visible = n > 0; this.smear.children.forEach((e, i) => { e.visible = i < n; if (cols) e.material = M(cols[i % cols.length], { r: .4 }); }); }
   hands(lx, ly, lz, rx = -lx, ry = ly, rz = lz) { this.T.L = { v: V(lx, ly, lz) }; this.T.R = { v: V(rx, ry, rz) }; }
   handW(k, v) { this.T[k] = { v, w: true }; }
-  expr(eyes, mouth, o = {}) { Object.assign(this.face, { blush: .35, puff: 0, squish: 0, stL: 0, stR: 0, brow: 0, browA: 0 }, o); this.face.eyes = eyes; if (this.face.mouth !== mouth) { this.face.mouth = mouth; this.mouthS = .4; } }
+  expr(eyes, mouth, o = {}) { Object.assign(this.face, { blush: .35, puff: 0, squish: 0, stL: 0, stR: 0, brow: 0, browA: 0, big: 1 }, o); this.face.eyes = eyes; if (this.face.mouth !== mouth) { this.face.mouth = mouth; this.mouthS = .4; } }
   boing(v = 2.4) { this.sqV += v; }
   update(dt) {
     this.time += dt; const P = this.P, T = this.T, F = this.face, f = this.fc, t = this.time;
@@ -227,12 +227,13 @@ class Character {
     this.blinkT -= dt; if (this.blinkT < -.13) this.blinkT = rand(1.8, 4.5);
     for (const k in this.eyes) this.eyes[k].visible = k === F.eyes;
     for (const e of this.openEyes) e.scale.y = this.blinkT < 0 ? .12 : 1.12;
-    this.mouthS = damp(this.mouthS, 1, 16, dt); let talked = false; for (const k in this.mouths) { if (talked && k === 'open') continue; const q = this.mouths[k]; q.visible = k === F.mouth; q.scale.setScalar(this.mouthS); if (this.talking && k !== 'sleep') { const a = Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3 + 1)); if (q.visible && /smile|smirk|flat|wave|frown/.test(k)) { q.visible = false; this.mouths.open.visible = true; this.mouths.open.scale.set(.55 + a * .15, .2 + a * .55, .8); talked = true; } else q.scale.y *= .75 + a * .5; } }
+    this.mouthS = damp(this.mouthS, 1, 16, dt); let talked = false; for (const k in this.mouths) { if (talked && k === 'open') continue; const q = this.mouths[k]; q.visible = k === F.mouth; q.scale.setScalar(this.mouthS * (F.big || 1)); if (this.talking && k !== 'sleep') { const a = Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3 + 1)); if (q.visible && /smile|smirk|flat|wave|frown/.test(k)) { q.visible = false; this.mouths.open.visible = true; this.mouths.open.scale.set(.55 + a * .15, .2 + a * .55, .8); talked = true; } else q.scale.y *= .75 + a * .5; } }
     this.blushMat.opacity = clamp(f.blush, 0, .95);
     this.blushes.forEach((b, i) => { const s = i ? 1 : -1, st = i ? f.stR : f.stL; b.position.set(s * (.475 + st * .3 - f.squish * .12 + f.puff * .08), -.2 - st * .03, .5 + st * .015 + f.squish * .1 + f.puff * .07); b.rotation.y = s * (.78 - st * .35); b.scale.set(.125 + st * .13, .085 + f.blush * .025 + st * .035, .04 + st * .02); });
     this.brows.forEach((b, i) => { b.position.y = .2 + f.brow * .06; b.rotation.z = (i ? 1 : -1) * (-f.browA * .4 - .14); });
     for (const c of this.clumps) { c.k.rotation.set(-f.mess * .55 * c.b * c.up, f.mess * c.a * .5, f.mess * c.a * .9); c.k.position.z = f.mess * .07 * c.b; }
     this.frizz.visible = f.mess > .05; this.frizz.scale.setScalar(.8 + f.mess * .22);
+    this.open = damp(this.open, this.openT, 16, dt); for (const k of ['L', 'R']) this.arm[k].rig.chop.up.rotation.z = this.open * .16;
     // 팔다리(두 마디 관절, 멀면 점토처럼 늘어남)
     const go = (l, tgt, pole, hand) => {
       const a = l.sh.clone().applyMatrix4(this.torso.matrix);
@@ -244,7 +245,7 @@ class Character {
       const fat = hand ? this.bulk / Math.sqrt(S) : 1;
       bone(l.a, a, l.mid, l.r1 * fat); bone(l.b, l.mid, e, l.r2 * (hand ? 1 / Math.sqrt(S) : 1));
       const rj = l.r1 * fat; l.j.position.copy(l.mid); l.j.scale.setScalar(rj * 1.0); l.k.position.copy(a); l.k.scale.setScalar(rj * (hand && !this.hood ? 1.42 : 1)); l.end.position.copy(e);
-      if (hand) { l.end.quaternion.setFromUnitVectors(V(0, -1, 0), e.clone().sub(l.mid).normalize()); l.cuff.position.y = .1; l.cuff.rotation.x = PI / 2; const u = l.mid.clone().sub(a).normalize(); l.sleeve.position.copy(a).addScaledVector(u, .1); l.sleeve.quaternion.setFromUnitVectors(V(0, -1, 0), u); l.sleeve.scale.set(fat, 1, fat); }
+      if (hand) { l.end.quaternion.setFromUnitVectors(V(0, -1, 0), e.clone().sub(l.mid).normalize()); l.cuff.position.set(0, .1, 0); l.cuff.rotation.set(PI / 2, 0, 0); if (l.grip) { l.gq.slerp(l.gt, 1 - Math.exp(-this.handK * dt)); l.end.quaternion.copy(l.gq); const w = l.mid.clone().sub(e).normalize().applyQuaternion(l.gq.clone().invert()); l.cuff.position.copy(w).multiplyScalar(.1); l.cuff.quaternion.setFromUnitVectors(V(0, 0, 1), w); } const u = l.mid.clone().sub(a).normalize(); l.sleeve.position.copy(a).addScaledVector(u, .1); l.sleeve.quaternion.setFromUnitVectors(V(0, -1, 0), u); l.sleeve.scale.set(fat, 1, fat); }
       else { const u = l.mid.clone().sub(e).normalize(); l.cuff.position.copy(u.multiplyScalar(.12)); l.cuff.quaternion.setFromUnitVectors(V(0, 0, 1), u.normalize()); }
     };
     for (const k of ['L', 'R']) {
@@ -254,6 +255,7 @@ class Character {
     }
   }
 }
+Object.assign(Character.prototype, BoyKit.handMixin);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 22, 1, true);
 const LOCK = (() => { // 끝이 뾰족한 머리 뭉치
   const g = new THREE.SphereGeometry(1, 22, 20), p = g.attributes.position;
