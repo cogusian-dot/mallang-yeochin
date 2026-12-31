@@ -42,14 +42,14 @@ function stepFX(dt) { for (let i = FX.length; i--;) { const f = FX[i]; f.t += dt
 // ── 말풍선 ──
 const bub = $('#bubble'); let bubT = 0;
 // 수다 줄 세우기: 한 줄이 끝나면 다음 줄
-let chatQ = [], qT = 0, qChat = false, ownSay = false, quietT = 7, waitT = 0, userT = 0, lastChain = null;
+let chatQ = [], qT = 0, qChat = false, ownSay = false, quietT = 7, userT = 0, lastChain = null;
 function ramble(lines, chat) { chatQ = lines.filter(Boolean).slice(); qChat = !!chat; qT = 0; stepChat(0); }
 const gapOf = t => clamp(.95 + t.length * .075, 1.1, 2.6);
 function stepChat(dt) {
-  qT -= dt; waitT += dt; userT += dt;
+  qT -= dt; userT += dt;
   if (chatQ.length) { if (qT > 0 || (Voice.speaking && qT > -3)) return; const t = chatQ.shift(); ownSay = true; say(t, chatQ.length ? 4 : 2.8, true); ownSay = false; Sound.pop(); C.boing(1); qT = gapOf(t); quietT = rand(3.5, 7); return; }
   const asleep = act && act.key === 'sleep'; if (asking || locked || asleep || selfieOn || touch || document.hidden || bubT > 0 || sheet.classList.contains('on')) return;
-  if ((quietT -= dt) > 0) return; const nag = waitT > 45 && Math.random() < .5; if (nag) waitT = 0; const src = nag ? NAG : CHAINS, c = pick(src.filter(x => x !== lastChain)); lastChain = c; ramble(c);
+  if ((quietT -= dt) > 0) return; const c = pick(CHAINS.filter(x => x !== lastChain)); lastChain = c; ramble(c);
 }
 let lastSaid = ''; function say(t, d, chat) { if (!ownSay) { if (chatQ.length && act && !act.byUser) return; chatQ = []; } t = dots(t); lastSaid = t; if (!asking) Voice.say(t, chat); bub.textContent = t; bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('on', 'pop'); bubT = d || clamp(1.8 + t.length * .09, 2.2, 7.5); }
 
@@ -100,7 +100,7 @@ const SELFIES = [ // 전부 침대에 누워 이불 덮고 찍는 셀카
   { id: 'heart', eyes: 'open', mouth: 'smile', roll: .55, heart: true, far: true, dark: .45, clip: true, cap: '사랑해에' },
   { id: 'duck', eyes: 'half', mouth: 'duck', roll: .25, cap: '나 이제 잔다' },
   { id: 'pillow', eyes: 'half', mouth: 'smirk', roll: .62, clip: true, cap: '재혁이 사랑해', film: true },
-  { id: 'dark', eyes: 'open', mouth: 'flat', roll: .85, dark: .75, close: true, clip: true, cap: '언제왕 보고시퍼' },
+  { id: 'dark', eyes: 'open', mouth: 'flat', roll: .85, dark: .75, close: true, clip: true, cap: '오늘도 고생해써' },
   { id: 'blanket', eyes: 'open', mouth: 'smile', roll: .3, cover: true, cap: '재혁이 보고싶다' },
   { id: 'happy', eyes: 'happy', mouth: 'smile', roll: -.35, cap: '잘자아' },
 ];
@@ -256,7 +256,7 @@ function* act1([text, k], { tease = false, quiet = false, dur = 3.2 } = {}) { //
   if (tease) { C.reset(); C.expr('wink', 'tongue', { blush: .75 }); C.boing(2.6); Sound.wiggle(); yield* wait(1.5, e => { T.lean = .2; T.hX = -.12; T.hZ = .16 + S1(e, 10) * .06; C.hands(-.42, .16, .16, .5, .98, .5); T.elbow = .8; }); } // 메롱
   C.reset(); C.expr('open', 'smile'); yield* wait(.4);
 }
-const HELLO = [['재혁이당!!', 'happy', 'grin', 'star'], ['재혁아 보고싶었어', 'happy', 'smile', 'heart'], ['우씨 왜 이제왕\n와리하다 왔징', 'half', 'pout', 'poop']]; // 들어올 때 인사
+const HELLO = [['재혁이당!!', 'happy', 'grin', 'star'], ['재혁아 보고싶었어', 'happy', 'smile', 'heart'], ['재혁이 왔당\n나 할말 진짜 많앙', 'happy', 'grin', 'poop']]; // 들어올 때 인사
 function greet() { let last = -1; try { last = +(localStorage.getItem(LSK + '-hi') ?? -1); } catch (e) { } const i = pick([0, 1, 2].filter(x => x !== last)); try { localStorage.setItem(LSK + '-hi', i); } catch (e) { } go('hello', i, false); }
 const NAMES = { hug: 'react', hello: 'react', pat: 'react', squish: 'react', pull: 'react', kiss: 'react', chest: 'react', butt: 'react', tickle: 'react' };
 const go = (k, arg, user = true) => { run(NAMES[k] || (k === 'sleep' ? (arg ? 'night' : 'nap') : k), A[k](arg), user, k); };
@@ -281,7 +281,7 @@ function hitAt(e) {
   const o = ray.intersectObjects([...RM.photos.map(p => p.hit), RM.wardrobe], true)[0]; if (o) { if (o.object.userData.photo !== undefined) return { z: 'photo', i: o.object.userData.photo }; return { z: 'wardrobe' }; } return { z: 'room' };
 }
 const gl = $('#gl');
-addEventListener('pointerup', () => { Voice.touch(); userT = waitT = 0; }, true); // 재혁이가 놀고 있으면 밤에도 안 자요
+addEventListener('pointerup', () => { Voice.touch(); userT = 0; }, true); // 재혁이가 놀고 있으면 밤에도 안 자요
 gl.addEventListener('pointerdown', e => { if (touch) return; Sound.init(); document.activeElement && document.activeElement.blur(); closePops(); if (!$('#msg').value) $('#dock').classList.remove('chatting'); const h = hitAt(e); touch = { ...h, id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, len: 0, amt: 0, px: panX }; try { gl.setPointerCapture(e.pointerId); } catch (x) { } if (!['room', 'photo', 'wardrobe'].includes(h.z)) { C.boing(.9); focus = 4; $('#hint').classList.add('gone'); } });
 gl.addEventListener('pointermove', e => {
   const t = touch; if (!t || e.pointerId !== t.id) return; const dx = e.clientX - t.lx, dy = e.clientY - t.ly; t.lx = e.clientX; t.ly = e.clientY; t.len += Math.hypot(dx, dy); const W = stage.clientWidth;
@@ -345,7 +345,7 @@ $('#file').addEventListener('change', async e => {
   msg.textContent = ok ? '벽에 붙였어요!' : '벽에 붙였지만 저장은 안 됐어요. 새로 열면 사라질 수 있어요.'; say(pick(['우리 때깔바', '계속 붙여놓장'])); gain({ happy: 5 }, 3);
 });
 // 채팅
-let asking = false; $('#chat').addEventListener('submit', async e => { e.preventDefault(); const q = $('#msg').value.trim(); if (!q || asking) return; Sound.init(); $('#msg').value = ''; closePops(); if (/조용|시끄|그만\s*말|말\s*그만/.test(q)) { waitT = 0; quietT = 25; ramble(['우씨', '알겠엉', '조용히 할겡', '…', '아니 근데 하나만', '사랑해'], true); quietT = 25; return; } if (/놀려|놀리/.test(q) && !/마|말/.test(q) && !locked) { focus = 5; go('tease'); return; } asking = true; chatQ = []; waitT = userT = 0; $('#send').disabled = true; focus = 3; say('음', 60); const love = LOVE_RE.test(q) || SELF_RE.test(q); const a = await Talk.reply(q.slice(0, 300), { name: S.name, act: S.actName, hunger: S.hunger, energy: S.energy }); asking = false; $('#send').disabled = false; Sound.pop(); const heavy = HEAVY.test(q), lines = a.split('\n').map(x => x.trim()).filter(Boolean); if (lines.length < 4 && !heavy) lines.push(...pick(MORE)); const total = lines.reduce((n, x) => n + gapOf(x), 2); chatHold = performance.now() + total * 1000; focus = total;
+let asking = false; $('#chat').addEventListener('submit', async e => { e.preventDefault(); const q = $('#msg').value.trim(); if (!q || asking) return; Sound.init(); $('#msg').value = ''; closePops(); if (/조용|시끄|그만\s*말|말\s*그만/.test(q)) { quietT = 25; ramble(['우씨', '알겠엉', '조용히 할겡', '…', '아니 근데 하나만', '사랑해'], true); quietT = 25; return; } if (/놀려|놀리/.test(q) && !/마|말/.test(q) && !locked) { focus = 5; go('tease'); return; } asking = true; chatQ = []; userT = 0; $('#send').disabled = true; focus = 3; say('음', 60); const love = LOVE_RE.test(q) || SELF_RE.test(q); const a = await Talk.reply(q.slice(0, 300), { name: S.name, act: S.actName, hunger: S.hunger, energy: S.energy }); asking = false; $('#send').disabled = false; Sound.pop(); const heavy = HEAVY.test(q), lines = a.split('\n').map(x => x.trim()).filter(Boolean); if (lines.length < 4 && !heavy) lines.push(...pick(MORE)); const total = lines.reduce((n, x) => n + gapOf(x), 2); chatHold = performance.now() + total * 1000; focus = total;
   const [mk, tz] = moodOf(a, HEAVY.test(q)), free = !act || ['idle', 'mutter', 'tease', 'reply', 'hello', 'music', 'study'].includes(act.key); if (free && !locked) go('reply', [a, mk, tz, total]); else if (act && act.key !== 'sleep' && !locked) { const E = (tz && SLY[mk]) || FACE[mk]; C.expr(E[0], E[1], E[2]); }
   ramble(lines, true); if (love) { burst('heart', 7, headTop(.4), 1.4); gain({ happy: 5 }, 3);  } else gain({ happy: 2 }, 2); });
 
