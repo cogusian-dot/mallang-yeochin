@@ -230,7 +230,7 @@ class Character {
     this.mouthS = damp(this.mouthS, 1, 16, dt); let talked = false; for (const k in this.mouths) { if (talked && k === 'open') continue; const q = this.mouths[k]; q.visible = k === F.mouth; q.scale.setScalar(this.mouthS); if (this.talking && k !== 'sleep') { const a = Math.abs(Math.sin(t * 13) * Math.sin(t * 5.3 + 1)); if (q.visible && /smile|smirk|flat|wave|frown/.test(k)) { q.visible = false; this.mouths.open.visible = true; this.mouths.open.scale.set(.55 + a * .15, .2 + a * .55, .8); talked = true; } else q.scale.y *= .75 + a * .5; } }
     this.blushMat.opacity = clamp(f.blush, 0, .95);
     this.blushes.forEach((b, i) => { const s = i ? 1 : -1, st = i ? f.stR : f.stL; b.position.set(s * (.475 + st * .3 - f.squish * .12 + f.puff * .08), -.2 - st * .03, .5 + st * .015 + f.squish * .1 + f.puff * .07); b.rotation.y = s * (.78 - st * .35); b.scale.set(.125 + st * .13, .085 + f.blush * .025 + st * .035, .04 + st * .02); });
-    this.brows.forEach((b, i) => { b.position.y = .2 + f.brow * .06; b.rotation.z = (i ? 1 : -1) * (f.browA * .4 - .14); });
+    this.brows.forEach((b, i) => { b.position.y = .2 + f.brow * .06; b.rotation.z = (i ? 1 : -1) * (-f.browA * .4 - .14); });
     for (const c of this.clumps) { c.k.rotation.set(-f.mess * .55 * c.b * c.up, f.mess * c.a * .5, f.mess * c.a * .9); c.k.position.z = f.mess * .07 * c.b; }
     this.frizz.visible = f.mess > .05; this.frizz.scale.setScalar(.8 + f.mess * .22);
     // 팔다리(두 마디 관절, 멀면 점토처럼 늘어남)
