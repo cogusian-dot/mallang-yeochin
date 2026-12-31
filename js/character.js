@@ -1,18 +1,18 @@
 // 캐릭터 모델. 자세는 T(목표값)를 바꾸면 말랑하게 따라가요
 const HR = { x: .76, y: .69, z: .7 };
 const LOOKS = {
-  top: [['tee', '탱탱볼 티', '#4B4954'], ['stripe', '줄무늬 셔츠', '#6B6468'], ['sky', '하늘색 티', '#35B4D6'], ['cream', '크림 후드', '#F5E6CE'], ['pink', '분홍 후드', '#F2A0B4']],
-  hair: [['mid', '중단발'], ['long', '갈색 긴머리'], ['up', '묶은 머리']],
+  top: [['tee', '탱탱볼 티', '#4B4954'], ['stripe', '줄무늬 셔츠', '#6B6468'], ['sky', '하늘색 티', '#35B4D6'], ['cream', '크림 후드', '#F5E6CE'], ['pink', '분홍 후드', '#F2A0B4'], ['purple', '보라 후드', '#7A5388']],
+  hair: [['blk', '검은 긴머리'], ['mid', '중단발'], ['long', '갈색 긴머리'], ['up', '묶은 머리']],
   glasses: [[false, '안 쓰기'], [true, '재혁이 안경']],
   frog: [[false, '그냥 머리'], [true, '개구리 모자']],
 };
-const DEFAULT_LOOK = { top: 'tee', hair: 'mid', glasses: false, frog: false };
+const DEFAULT_LOOK = { top: 'tee', hair: 'blk', glasses: false, frog: false };
 const hairTexOf = (base, hi) => canvasTex(256, 256, (g, w, h) => { // 머릿결
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 260; i++) { g.strokeStyle = Math.random() < .55 ? hi : 'rgba(18,13,15,.45)'; g.lineWidth = rand(.6, 2.4); const x = Math.random() * w, y = rand(-40, h); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rand(-6, 6), y + 40, x + rand(-4, 4), y + rand(50, 130)); g.stroke(); }
 });
 
-const HAIR_TEX = { mid: hairTexOf('#2E2627', 'rgba(96,78,74,.4)'), long: hairTexOf('#5E3B2B', 'rgba(158,106,76,.45)') }; HAIR_TEX.up = HAIR_TEX.mid;
+const HAIR_TEX = { mid: hairTexOf('#2E2627', 'rgba(96,78,74,.4)'), long: hairTexOf('#5E3B2B', 'rgba(158,106,76,.45)') }; HAIR_TEX.up = HAIR_TEX.mid; HAIR_TEX.blk = hairTexOf('#201B1F', 'rgba(92,80,92,.42)');
 const stripeTex = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#5A5458'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { g.fillStyle = '#EDE6DE'; g.fillRect(0, y, w, 7); g.fillStyle = '#A39A9A'; g.fillRect(0, y + 13, w, 4); } });
 const K = .82; // 캐릭터 크기
 class Character {
@@ -148,7 +148,7 @@ class Character {
     this.hitHead = add(c, new THREE.SphereGeometry(.84, 20, 16), new THREE.MeshBasicMaterial(), 0, .03, 0, false); this.hitHead.visible = false;
   }
   setLook(l) {
-    this.look = l; const m = this.mat, o = LOOKS.top.find(t => t[0] === l.top) || LOOKS.top[0], hood = ['cream', 'pink'].includes(o[0]); this.hood = hood;
+    this.look = l; const m = this.mat, o = LOOKS.top.find(t => t[0] === l.top) || LOOKS.top[0], hood = ['cream', 'pink', 'purple'].includes(o[0]); this.hood = hood;
     const st = o[0] === 'stripe'; if (!!m.top.map !== st) { m.top.map = st ? stripeTex : null; m.top.needsUpdate = true; } m.top.color.set(st ? '#ffffff' : o[2]); m.topD.color.set(o[2]).multiplyScalar(.82); this.hoodie.visible = hood; this.print.visible = o[0] === 'tee';
     for (const k of ['L', 'R']) { const a = this.arm[k]; a.b.material = a.j.material = hood ? m.top : m.skin; a.k.material = m.top; a.cuff.visible = hood; a.a.material = hood ? m.top : m.skin; a.sleeve.visible = !hood; }
     this.glasses.visible = l.glasses; this.frog.visible = l.frog; if (this.hairStyle !== l.hair) this.buildHair(l.hair); this.headphones.scale.setScalar(l.frog ? 1.18 : 1); this.crownG.visible = !l.frog; this.hairG.scale.setScalar(l.frog ? .99 : 1.05);
@@ -169,7 +169,7 @@ class Character {
     for (const [a, e] of [[2.1, .1], [2.6, .05], [PI, .02], [-2.6, .05], [-2.1, .1]]) cl(a, e, .27, .34, .14, 0, 1.05);
     if (style === 'up') { ell(this.hairG, m, .2, .2, .17, 0, .02, -.92); for (const [x, r] of [[-.12, .35], [0, 0], [.12, -.35]]) hang(x, -.26, -.98, .1, .3, .08, r, .15); for (const s of [-1, 1]) hang(s * .72, -.22, .2, .055, .4, .06, -s * .06); const tie = add(this.hairG, new THREE.TorusGeometry(.12, .045, 8, 20), M('#F2A0B4'), 0, .02, -.84); tie.castShadow = false; }
     else {
-      const L = style === 'long' ? 1 : 0, len = L ? .8 : .46, y = L ? -.46 : -.2;
+      const L = style === 'long' || style === 'blk' ? 1 : 0, len = L ? .8 : .46, y = L ? -.46 : -.2;
       for (const s of [-1, 1]) { hang(s * .7, y, .2, .12, len, .13, -s * (L ? .03 : .08)); hang(s * .74, y + .03, -.02, .14, len, .17, -s * (L ? .03 : .08)); hang(s * .66, y, -.3, .2, len + .02, .22, -s * .05); }
       for (const x of [-.4, -.13, .13, .4]) hang(x, y, -.6 + Math.abs(x) * .3, .22, len + .04, .17, 0, -.03);
     }

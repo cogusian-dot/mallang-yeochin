@@ -74,7 +74,7 @@ function buildRoom(scene) {
   // LED 띠·러그·쓰레기통·아령
   R.led = box(r, M('#FFA6C0', { em: '#FF7FA8', ei: 1.2, nb: 1, own: 1 }), 9.2, .05, .05, -.2, 6.15, ROOM.B + .05, .02); R.led.castShadow = false;
   const rug = puck(r, '#FFF3EC', 1.75, .07, 0, .035, .75, .035); puck(r, '#F7A8B8', 1.45, .075, 0, .038, .75, .035); puck(r, '#FFF1DA', 1.12, .08, 0, .042, .75, .035);
-  ell(r, M('#FF8FA6', { r: .4 }), .4, .4, .4, 3.0, .4, .55); const bs = cyl(r, '#8FB8E8', .24, .19, .5, 1.62, .25, -1.85); 
+  ell(r, M('#FF8FA6', { r: .4 }), .4, .4, .4, 3.75, .4, 1.15); const bs = cyl(r, '#8FB8E8', .24, .19, .5, 1.62, .25, -1.85); 
   // 철봉(운동할 때 등장)
   R.bar = grp(r); const st = M('#5F6577', { r: .4 }); for (const s of [-1, 1]) { box(R.bar, st, .13, 3.9, .13, s * 1.18, 1.95, 0, .05); box(R.bar, M('#E2574C'), .2, .12, 1.1, s * 1.18, .1, 0, .05); } const b = cyl(R.bar, st, .055, .055, 2.5, 0, 3.72, 0, 16); b.rotation.z = PI / 2; R.bar.visible = false;
   // 밥상
