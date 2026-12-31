@@ -38,7 +38,7 @@ const Cat = {
   next() { // 다음에 뭐 할지
     const r = C.root.position, k = Math.random();
     if (this.on === 'house') return this.hop([1.75, 1.1], '', 'sit', -.6);
-    if (k < .2) { const f = pick(FURN); this.furn = f[3]; return this.go(f[0], f[1], .9, 'lean', f[2]); } if (k < .3) return this.go(-1.38, 1.12, .8, 'slip', -.15); if (k < .37) return this.go(1.8, 1.0, .9, 'house'); if ((k < .7 || this.cool < -25) && r.z > -.5) return this.go(clamp(r.x + pick([-.95, .95]), -1.9, 2.0), clamp(r.z + rand(.1, .5), -.4, 1.8), .85, 'come'); if (k > .9) return this.go(rand(-1.7, 1.9), rand(.9, 1.85), 2.2); this.go(rand(-1.7, 2.0), rand(-.35, 1.85));
+    if (k < .2) { const f = pick(FURN); this.furn = f[3]; return this.go(f[0], f[1], .9, 'lean', f[2]); } if (k < .3) return this.go(-1.38, 1.12, .8, 'slip', -.15); if (k < .37) return this.go(1.8, 1.0, .9, 'house'); if ((k < .7 || this.cool < -25) && r.z > -.5) return this.go(clamp(r.x + (this.pos().x < r.x ? -1.27 : 1.27), -2.1, 2.3), clamp(r.z + rand(.1, .5), -.4, 1.8), .85, 'come'); if (k > .9) return this.go(rand(-1.7, 1.9), rand(.9, 1.85), 2.2); this.go(rand(-1.7, 2.0), rand(-.35, 1.85));
   },
   update(dt, bedded) {
     const c = this.c, g = c.g, P = g.position; this.time += dt; this.cool -= dt; for (let i = 0; i < 2; i++) { this.sv += (-170 * this.sq - 7 * this.sv) * dt / 2; this.sq += this.sv * dt / 2; } this.sq = clamp(this.sq, -.28, .28); const t = this.time; for (const k of ['happy', 'wow', 't', 'sayT', 'punch', 'yawnT']) this[k] -= dt; if (this.sayT < 0) this.el.classList.remove('on');
@@ -46,11 +46,13 @@ const Cat = {
     if (!bedded && this.onBed && this.mode !== 'hop') this.hop([-1.2, .1], '', 'sit', .8);
     if (this.mode === 'hop') { this.h += dt * 2.2; const u = Math.min(1, this.h), top = this.topY(this.to); P.set(this.a.x + (this.b[0] - this.a.x) * u, this.a.y + (top - this.a.y) * u + Math.sin(u * PI) * .6, this.a.z + (this.b[1] - this.a.z) * u); if (u >= 1) { this.on = this.to; this.mode = this.end; this.t = rand(7, 12); } }
     else if (this.on) P.y = damp(P.y, this.topY(this.on), 14, dt);
+      if (this.mode !== 'walk') this.ev = false;
+      if (!this.held && !this.on && this.mode !== 'hop' && C.root.visible) { const r = C.root.position, ex = P.x - r.x, G = this.mode === 'side' ? 1.45 : 1.18; // 채현이랑 안 겹치게 옆으로 비켜요
+        if (r.z > -.7 && Math.abs(r.x) < 3 && Math.abs(ex) < G && !this.ev) { if (this.mode === 'walk' && Math.abs(ex) > G - .1) { P.x = r.x + (ex < 0 ? -G : G); this.mode = 'sit'; this.then = ''; this.t = rand(2, 5); } else { let d = ex < 0 ? -1 : 1; if (r.x + d * 1.29 < -2.1 || r.x + d * 1.29 > 2.3) d = -d; this.go(clamp(r.x + d * 1.29, -2.1, 2.3), clamp(P.z, .2, 1.4), 2.3, 'sit'); this.ev = true; } } }
     if (this.mode === 'walk') {
       const dx = this.tx - P.x, dz = this.tz - P.z, d = Math.hypot(dx, dz);
       if (d < .08) { if (this.then === 'house') this.hop([2.72, .42], 'house', pick(['loaf', 'sit']), -.35); else { this.near = this.then === 'come'; if (this.near) this.then = ''; this.mode = this.then || pick(['sit', 'sit', 'loaf', 'lick', 'side', 'side']); if (this.thenYaw !== undefined) this.p.yaw = this.thenYaw; this.t = this.then ? rand(6, 9) : rand(4, 9); if (this.mode === 'side') this.p.yaw = pick([-1.2, 1.2]); if (this.mode === 'lean') { this.say('벅벅벅', 2.4); this.scr = 6; } } this.then = ''; }
       else { this.p.yaw = Math.atan2(dx, dz); P.x += dx / d * this.sp * dt; P.z += dz / d * this.sp * dt; }
-      if (!this.held) { const r = C.root.position, ex = P.x - r.x, ez = P.z - r.z, e = Math.hypot(ex, ez) || .01; if (e < .82 && C.root.visible) { const k = (.82 - e) / e; P.x += ex * k + ez * .02; P.z += ez * k - ex * .02; } }
       if ((this.stuck = (this.stuck || 0) + dt) > 9) { this.stuck = 0; this.mode = 'sit'; this.t = 2; }
     } else { this.stuck = 0; if (!this.onBed && !this.held && this.mode !== 'hop' && this.t < 0 && !(this.mute > this.time)) { this.next(); if (Math.random() < .2) { this.say(pick(['냥', '야옹', '…'])); Sound.meow(); } } }
     if (this.yawnT < -14 && ['sit', 'loaf', 'side'].includes(this.mode) && Math.random() < dt * .06) { this.yawnT = 1.7; this.say('하아암', 1.6); }

@@ -159,7 +159,7 @@ class Character {
     this.hairG = grp(c);
     { const q = this.pods = grp(c), w = M('#FFFFFF', { r: .25, nb: 1 }); for (const s of [-1, 1]) { const e = grp(q, s * .815, -.1, .3); e.rotation.z = s * .12; ell(e, w, .055, .06, .055); tube(e, w, [[0, 0, .015], [0, -.09, .03], [0, -.17, .035]], .024, 8, 8); } q.visible = false; }
     { const q = this.snowH = grp(c); for (let i = 0; i < 15; i++) { const a = i * 2.4, e = 1.5 - (i / 15) * .85, r = .06 + (i * 7 % 5) * .018; ell(q, M('#FFFFFF', { r: 1, em: '#DDEBFA', ei: .15 }), r * 1.2, r * .6, r * 1.2, Math.sin(a) * Math.cos(e) * .84, Math.sin(e) * .77 + .05, Math.cos(a) * Math.cos(e) * .78); } q.visible = false; }
-    { const q = this.coldG = grp(c), rm = M('#F2645F', { op: .5, nb: 1 }); rm.depthWrite = false; for (const s of [-1, 1]) { const e = ell(q, rm, .15, .1, .012, s * .42, -.13, this.surf(.42, -.13) + .008); e.rotation.y = s * .58; e.castShadow = false; } ell(q, M('#F07A70', { r: .5 }), .05, .042, .035, 0, -.075, this.surf(0, -.075) + .022); q.visible = false; }
+    { const q = this.coldG = grp(c), rm = M('#F2645F', { op: .5, nb: 1 }); rm.depthWrite = false; for (const s of [-1, 1]) { const e = ell(q, rm, .15, .1, .06, s * .43, -.17, this.surf(.43, -.17) - .015); e.rotation.y = s * .7; e.castShadow = false; } ell(q, M('#F07A70', { r: .5 }), .05, .042, .035, 0, -.075, this.surf(0, -.075) + .022); q.visible = false; }
     // 검은 헤드폰
     const hp = this.headphones = headphoneModel(c);
     hp.visible = false;

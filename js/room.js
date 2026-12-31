@@ -24,7 +24,6 @@ function buildRoom(scene) {
     const d = R.door2 = grp(r, X - dw / 2 + .02, 0, ROOM.B + .02), m1 = M('#F7F5F1'), m2 = M('#EAE7E1'); box(d, m1, dw - .04, dh - .04, .1, dw / 2 - .02, dh / 2, 0, .04); for (const y of [.8, 1.95]) box(d, m2, dw - .4, .95, .05, dw / 2 - .02, y, .04, .05); ell(d, M('#FFD36B', { r: .3 }), .07, .07, .07, dw - .2, 1.42, .11);
     plane(d, canvasTex(300, 100, (g, w, h) => { g.fillStyle = '#FFF9F1'; g.fillRect(0, 0, w, h); g.strokeStyle = '#F0A0B4'; g.lineWidth = 8; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#B0566E'; g.font = '50px Jua, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('채현이 방', w / 2, h / 2 + 3); }), .82, .27, dw / 2 - .02, 2.72, .062);
     const mt = box(r, M('#D98C86', { b: .06 }), 1.3, .05, .7, X, .03, -2.3, .03); box(mt, M('#FFF3E4'), 1.1, .02, .5, 0, .025, 0, .01); for (const s of [-1, 1]) { ell(r, M('#F3F1EE'), .11, .08, .2, X + 1.05 + s * .14, .09, -2.55); }
-    box(r, woodD, 1.0, .12, .08, -7.38, 2.55, ROOM.B + .05, .03); for (const x of [-7.68, -7.38, -7.08]) ell(r, M('#FFD36B', { r: .3 }), .045, .045, .09, x, 2.5, ROOM.B + .13);
     R.door2Hit = add(d, new THREE.BoxGeometry(dw, dh, .2), new THREE.MeshBasicMaterial(), dw / 2, dh / 2, .05, false); R.door2Hit.visible = false; R.d2 = 0; R.d2T = 0; R.out.visible = false; }
   // 창문
   const wx = -3.45; R.sky = canvasTex(256, 256, () => {}); plane(r, R.sky, 1.7, 1.7, wx, 3.55, ROOM.B + .012, { em: .75 });
@@ -43,16 +42,14 @@ function buildRoom(scene) {
   // 곰인형
   const be = grp(bd, 1.05, .98, .15), bm = M('#C99263'); R.bear = be; ell(be, bm, .2, .22, .18); ell(be, bm, .19, .17, .17, 0, .3, .02); for (const s of [-1, 1]) { ell(be, bm, .07, .07, .05, s * .14, .44, .02); ell(be, bm, .07, .12, .07, s * .2, .06, .06); ell(be, bm, .08, .08, .12, s * .12, -.14, .16); ell(be, M('#3A2320'), .02, .025, .02, s * .065, .32, .175); } ell(be, M('#F0D3B0'), .08, .06, .05, 0, .25, .17); ell(be, M('#3A2320'), .025, .018, .02, 0, .275, .215);
   // 인생네컷(5장). 각각 눌러서 바꿀 수 있어요
-  const spots = [[-2.04, 3.98, .04], [-1.35, 4.1, -.03], [-.66, 4.02, .03], [.03, 4.1, -.03], [-2.05, 2.72, -.03]], tc = ['#F9A9B4', '#FFD36B', '#8AD8C0', '#8FB8E8', '#F9A9B4'];
+  const spots = [[-4.42, 1.95, .04], [-3.86, 1.9, -.03], [-3.3, 1.96, .03], [-2.74, 1.9, -.04], [-2.18, 1.95, .03]], tc = ['#F9A9B4', '#FFD36B', '#8AD8C0', '#8FB8E8', '#F9A9B4'];
   R.photos = spots.map(([x, y, z], i) => {
-    const g = grp(r, x, y, ROOM.B + .03); g.rotation.z = z; const pic = plane(g, null, 1, 1, 0, 0, .025), back = add(g, rbox(1, 1, .03, .012), M('#FFFDF8', { nb: 1 })), tape = box(g, M(tc[i], { op: .9 }), .22, .08, .02, 0, 0, .035, .008); tape.rotation.z = i % 2 ? .15 : -.12;
+    const g = grp(r, x, y, ROOM.B + .03); g.rotation.z = z; const pic = plane(g, null, 1, 1, 0, 0, .025), back = add(g, rbox(1, 1, .03, .012), M('#FFFDF8', { nb: 1 })), tape = box(g, M(tc[i], { op: .9 }), .17, .06, .02, 0, 0, .035, .008); tape.rotation.z = i % 2 ? .15 : -.12;
     const hit = add(g, new THREE.BoxGeometry(1, 1, .2), new THREE.MeshBasicMaterial(), 0, 0, .05, false); hit.visible = false; hit.userData.photo = i;
-    return { g, hit, set(cv) { const a = cv.width / cv.height, h = Math.min(1.12, .62 / a), w = h * a, t = new THREE.CanvasTexture(cv), m = pic.material; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; if (m.map) m.map.dispose(); m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; pic.scale.set(w, h, 1); back.scale.set(w + .05, h + .05, 1); hit.scale.set(w + .1, h + .1, 1); tape.position.y = h / 2 + .01; } };
+    return { g, hit, set(cv) { const a = cv.width / cv.height, h = Math.min(.8, .48 / a), w = h * a, t = new THREE.CanvasTexture(cv), m = pic.material; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; if (m.map) m.map.dispose(); m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; pic.scale.set(w, h, 1); back.scale.set(w + .05, h + .05, 1); hit.scale.set(w + .1, h + .1, 1); tape.position.y = h / 2 + .01; } };
   });
   // 옷장
   const wd = grp(r, 1.2, 0, -2.5); R.wardrobe = wd; { const wm = M('#F4F2EE'), dm2 = M('#FCFBF8'), hd = M('#C9C5BE', { r: .35 }); box(wd, wm, 1.5, ROOM.H, .92, 0, ROOM.H / 2, 0, .03); box(wd, M('#E3DFD8'), 1.5, .16, .9, 0, .08, .03, .01); for (const s of [-1, 1]) { box(wd, dm2, .715, 3.3, .06, s * .366, 1.86, .47, .03); box(wd, dm2, .715, 2.98, .06, s * .366, 5.05, .47, .03); box(wd, hd, .035, .62, .05, s * .075, 1.85, .525, .015); box(wd, hd, .035, .3, .05, s * .075, 3.82, .525, .015); } } // 천장까지 닿는 하얀 빌트인
-  // GG 네온
-  R.neonDraw = g => { g.shadowBlur = 0; g.clearRect(0, 0, 256, 128); g.font = "92px Jua, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#FF5FA8'; g.shadowBlur = 22; g.fillStyle = '#FF5FA8'; g.fillText('채랭', 128, 70); g.shadowBlur = 5; g.fillStyle = '#FF5C9E'; for (let i = 0; i < 2; i++) g.fillText('채랭', 128, 70); }; const ng = canvasTex(256, 128, R.neonDraw); R.neon = plane(r, ng, 1.05, .52, 1.2, 4.55, ROOM.B + 1.0, { em: 1.1, tr: 1 }); R.neonTex = ng;
   // 책상·컴퓨터
   const dk = grp(r, 3.42, 0, -1.75); R.desk = dk; box(dk, '#FBFAF7', 1.95, .13, 2.1, 0, 1.2, 0, .05); for (const x of [-.85, .85]) for (const z of [-.9, .9]) box(dk, '#EFECE7', .12, 1.15, .12, x, .6, z, .03);
   const mon = grp(dk, .3, 1.27, -.5); mon.rotation.y = -.3; box(mon, '#22242E', 1.6, .98, .09, 0, 1.04, 0, .05); box(mon, '#22242E', .12, .7, .08, 0, .35, -.05, .03); puck(mon, '#22242E', .26, .05, 0, .03, 0, .02);
