@@ -83,14 +83,14 @@ A.visit = function* (byUser) {
   try {
     lastVisit = C.time; visitQ = null; visitBtn(); catSpot(400); yield* arrive(); yield* cuddle(true); visitEnd = C.time + (byUser ? 95 : 60); let step = 0;
     for (; ;) {
-      const q = visitQ; visitQ = null; if (q) { if (q[0] === 'bye') break; if (q[0] === 'eat') yield* dinner(VFOOD[q[1]] ? q[1] : pick(Object.keys(VFOOD))); else if (q[0] === 'hug') yield* cuddle(true); step++; continue; }
-      if (C.time > visitEnd) break; if (step === 1) { step++; yield* dinner(pick(Object.keys(VFOOD))); continue; } yield* side(); let i; do i = Math.floor(Math.random() * CONVO.length); while (i === lastC); lastC = i; yield* chat(CONVO[i]); step++; yield* wait(.6); if (step % 4 === 0) yield* cuddle(true);
+      const q = visitQ; visitQ = null; if (q) { if (q[0] === 'bye') break; if (q[0] === 'eat') yield* dinner(VFOOD[q[1]] ? q[1] : pick(Object.keys(VFOOD))); else if (q[0] === 'hug') yield* cuddle(true); else if (q[0] === 'sleep') { yield* coSleep(); visitEnd = Math.max(visitEnd, C.time + 15); } step++; continue; }
+      if (C.time > visitEnd) break; if (step === 4 && isNight()) { step++; yield* coSleep(); continue; } if (step === 1) { step++; yield* dinner(pick(Object.keys(VFOOD))); continue; } yield* side(); let i; do i = Math.floor(Math.random() * CONVO.length); while (i === lastC); lastC = i; yield* chat(CONVO[i]); step++; yield* wait(.6); if (step % 4 === 0) yield* cuddle(true);
     }
     yield* leave(); lastVisit = C.time;
   } finally { visitDish(null); if (GA) asG(() => { if (piece) { piece.parent && piece.parent.remove(piece); piece = null; } C.ungrip(); C.reset(); }); if (!keepG) hideG(); setTimeout(visitBtn); }
 };
 function visitAsk(k, arg, user) { // 놀러 와 있는 동안 버튼·터치
-  if (!user) return; if (k === 'eat') { visitQ = ['eat', arg]; say('웅 재혁이랑 먹을랭', 2); } else if (['hug', 'kiss', 'pat', 'squish', 'pull', 'chest', 'butt', 'tickle'].includes(k)) { if (!visitQ) visitQ = ['hug']; burst('heart', 5, headTop(.4), 1.3); C.boing(2.4); } else if (k !== 'reply') say('지금 재혁이랑 놀고있엉', 2.4);
+  if (!user) return; if (coS) { if (k === 'sleep') coEnd = true; return; } if (k === 'sleep') { visitQ = ['sleep']; visitEnd = Math.max(visitEnd, C.time + 30); return; } if (k === 'eat') { visitQ = ['eat', arg]; say('웅 재혁이랑 먹을랭', 2); } else if (['hug', 'kiss', 'pat', 'squish', 'pull', 'chest', 'butt', 'tickle'].includes(k)) { if (!visitQ) visitQ = ['hug']; burst('heart', 5, headTop(.4), 1.3); C.boing(2.4); } else if (k !== 'reply') say('지금 재혁이랑 놀고있엉', 2.4);
   visitEnd = Math.max(visitEnd, C.time + 30);
 }
 const visitBtn = () => { const on = !!act && act.key === 'visit', b = $('#b-visit'); b.textContent = on ? '재혁이 보내기' : '재혁이 부르기'; b.setAttribute('aria-pressed', on); b.hidden = !!party; };
