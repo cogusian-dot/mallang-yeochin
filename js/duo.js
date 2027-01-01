@@ -24,6 +24,23 @@ function drawDuo(g, w, h, t, m) { // 바텀 라인. 캐릭터는 이름표 붙�
   if (m.end) { const W = m.end === 'win'; g.fillStyle = W ? 'rgba(20,50,110,.62)' : 'rgba(20,20,28,.76)'; g.fillRect(0, 0, w, h); g.font = '104px Jua, sans-serif'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = W ? '#1F3C7A' : '#3A3036'; g.strokeText(W ? '승리' : '패배', w / 2, h / 2); g.fillStyle = W ? '#FFE071' : '#C9C3CC'; g.fillText(W ? '승리' : '패배', w / 2, h / 2); }
   g.restore();
 }
+function* tearHug() { // 웃던 채현이가 돌아서서 눈물을 훔치고, 재혁이가 안아줘요
+  const H = HOST, G = GA.C, mix = (a, b, u) => a + (b - a) * u, ez = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, tear = s => { const q = H.skull.localToWorld(V(s * .34, -.1, .74)); fx('drop', q, V(s * .1, -.25, .05), 1, { grav: -1.3, s: .8 }); };
+  const sniff = () => { Sound.sniff(); coBub(onG, '훌쩍', 1.1); };
+  C.expr('wide', 'flat', { browA: 1, blush: .6 }); onB(() => { C.expr('happy', 'smile', { blush: .7 }); C.boing(1.6); say('아니야 잘했어', 1.9); }); yield* wait(1.9, e => { C.hands(-.09, .5, .56, .09, .5, .56); C.T.hY = -.25; onB(() => { C.hands(-.5, .2, .1, .3, .5 + Math.sin(e * 6) * .03, .45); C.T.hY = -.35; C.T.hX = Math.max(0, Math.sin(e * 8)) * .1; }); });
+  onB(() => C.expr('open', 'smile', { blush: .7 })); coBub(onB, '생각만 잘 좀 하면 돼', 2.6); yield* wait(2.4, e => { C.hands(-.09, .5, .56, .09, .5, .56); C.T.hY = -.25; onB(() => { C.T.hY = -.35; C.T.hZ = Math.sin(e * 3) * .05; }); });
+  C.expr('happy', 'grin', { blush: .8 }); C.boing(2); yield* wait(1.5, e => { C.hands(-.2, .6, .5, .2, .6, .5); C.T.hY = -.1; C.T.hZ = Math.sin(e * 5) * .06; C.T.hX = Math.max(0, Math.sin(e * 7)) * .1; }); // 웃다가
+  const y0 = root.rotation.y, yT = -.9; C.T.hX = .1; yield* wait(.75, e => { root.rotation.y = mix(y0, yT, ez(e / .7)); C.T.FL.y = .08 + Math.max(0, Math.sin(e * 22)) * .08; C.T.FR.y = .08 + Math.max(0, -Math.sin(e * 22)) * .08; }); C.T.FL.y = C.T.FR.y = .08; // 돌아서서
+  C.expr('squeeze', 'frown', { browA: 1, blush: .9 }); C.handK = 18; let n = 0; onB(() => { C.reset(); C.expr('open', 'smile', { blush: .5 }); });
+  yield* wait(4.4, e => { const w = Math.sin(e * 9); C.T.hX = .26; C.T.lean = .06; C.T.hy = .56 + Math.abs(Math.sin(e * 11)) * .015; C.handW('L', H.skull.localToWorld(V(-.3 + w * .1, -.13, .84))); C.handW('R', H.skull.localToWorld(V(.3 + w * .1, -.13, .84))); if (e > .5 + n * 1.1) { n++; tear(n % 2 ? 1 : -1); tear(n % 2 ? -1 : 1); if (n % 2) sniff(); H.boing(.9); } onB(() => { C.T.hY = e > 1.3 ? -.5 : -.2; C.T.hX = e > 1.3 ? .08 : 0; if (e > 1.5 && C.face.eyes !== 'wide') { C.expr('wide', 'o', { browA: 1, blush: .5 }); C.boing(2.4); } }); }); // 훔치다가 재혁이가 눈치채요
+  onB(() => C.expr('open', 'flat', { browA: 1, blush: .6 })); const hp = H.root.position.clone(), gp = G.root.position.clone(), gy = G.root.rotation.y, hT = V(-.36, 0, .6), gT = V(.42, 0, .16), fy = 1.3, gT1 = -.35; H.handK = 10; G.handK = 10; Sound.stretch();
+  yield* wait(1.1, e => { const u = ez(e / 1.05); H.root.position.lerpVectors(hp, hT, u); H.root.rotation.y = mix(yT, fy, u); G.root.position.lerpVectors(gp, gT, u); G.root.rotation.y = mix(gy, gT1, u); H.hands(-.2, mix(.9, .62, u), .5, .2, mix(.9, .62, u), .5); H.T.hX = mix(.26, .12, u); H.T.lean = mix(.06, .1, u); H.T.hy = mix(.56, .24, u); H.T.hY = mix(0, .12, u); G.hands(-.5, .7, .35 + u * .3, .5, .7, .35 + u * .3); for (const c of [H, G]) { c.T.FL.y = .08 + Math.max(0, Math.sin(e * 20)) * .07; c.T.FR.y = .08 + Math.max(0, -Math.sin(e * 20)) * .07; } }); for (const c of [H, G]) c.T.FL.y = c.T.FR.y = .08;
+  onB(() => { C.expr('sleep', 'smile', { blush: .9 }); C.boing(2); }); H.expr('squeeze', 'frown', { browA: 1, blush: 1 }); Sound.love(); let k = 0; // 꼬옥. 가슴팍에 묻혀서 훌쩍
+  yield* wait(7.2, e => { const s = Math.sin(e * 2), sob = Math.max(0, Math.sin(e * 5.2)) * (e < 5 ? 1 : .35); H.T.hy = .24 + sob * .025; H.T.hX = .12; H.T.lean = .1 + sob * .03; H.T.hY = .12; H.T.hZ = 0; H.T.sway = s * .03; H.hands(-.2, .6, .62, .2, .6, .62); G.T.sway = s * .03; G.T.hX = .06; G.T.hY = -.1; G.T.hZ = -.13 - s * .03; G.T.hy = .58; G.T.lean = .04; G.handW('R', H.skull.localToWorld(V(-.9, -.5, .02))); G.handW('L', H.skull.localToWorld(V(-.5, .66, -.1 + Math.sin(e * 3.2) * .14))); if (e > .5 + k * 1.5 && e < 5.4) { k++; sniff(); H.boing(1.2); tear(1); tear(-1); } if (e > k * .9 && Math.random() < .03) fx('heart', V(rand(-.5, .5), 2.2, .7), V(0, .7, .1), 1.5, { s: .7, sway: .4 }); });
+  H.handK = G.handK = 14; yield* wait(1.2, e => { H.T.hX = -.12; H.T.lean = .08; H.T.hy = .54; G.T.hX = .12; }); const r0 = H.root.rotation.y; me2(() => C.reset()); yield* wait(.55, e => { const u = ez(e / .5); H.root.rotation.y = mix(r0, LOOKIN, u); H.root.position.lerpVectors(hT, V(HX, 0, VZ), u); G.root.position.lerpVectors(gT, V(GX, 0, VZ), u); G.root.rotation.y = mix(gT1, -LOOKIN, u); });
+  C.expr('happy', 'smile', { blush: 1 }); onB(() => C.expr('happy', 'grin', { blush: .9 })); burst('heart', 7, headTop(.4), 1.4); gain({ happy: 8 }, 5); yield* wait(1.6, e => { C.hands(-.2, .7, .5, .2, .7, .5); C.T.hY = .25; C.T.hZ = Math.sin(e * 4) * .06; }); C.reset();
+}
+const me2 = f => { f(); asG(f); };
 function* duoGame() {
   const me = f => { f(); asG(f); }, ctx = duoBox.querySelector('canvas').getContext('2d'), sup = duoLast === '유미' ? '레오나' : duoLast ? '유미' : pick(['유미', '레오나']), adc = pick(DUO[sup]); duoLast = sup; const yumi = sup === '유미', win = duoWin ?? Math.random() < .72; let t = 0, dr = 0; const m = { sup, adc, a: 0, b: 0, a1: 1, a2: 1, e1: 1, e2: 1, k1: 0, fight: 0, on: false, big: '', bigT: 0, end: '' };
   try {
@@ -49,7 +66,7 @@ function* duoGame() {
     }
     if (!BOY_HOST) { // 다 하고 나서 채현이가 재혁이한테 하는 말
       me(() => C.reset()); yield* side(); yield* line('h', '재혁아\n나는 자기전에 와리하는거 좋아', 'love'); yield* line('h', '와리때문에 너랑 전화해서\n재혁이 목소리\n들을 수 있어 ㅎㅎ', 'giggle'); yield* wait(.5);
-      yield* line('h', '근데 내가 자꾸\n재혁이가 원하는대로\n안움직여줘서 미안해', 'sorry'); yield* line('g', '아냐 채랭이는 잘했어', 'love'); if (win) yield* cuddle(false);
+      yield* line('h', '근데 내가 자꾸\n재혁이가 원하는대로\n안움직여줘서 미안해', 'sorry'); yield* tearHug();
     }
   } finally { duoBox.classList.remove('on'); me(() => { if (C.duoPh) C.duoPh.visible = false; C.reset(); C.handK = 14; }); }
 }
