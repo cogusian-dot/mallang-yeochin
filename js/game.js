@@ -114,7 +114,7 @@ function* walk(x, z, sp = 1.9) {
   C.reset();
 }
 function sit(kind) { const T = C.T; if (kind === 'floor') { T.hy = .27; T.knee = 1; T.FL.set(-.3, .1, .48); T.FR.set(.3, .1, .48); } if (kind === 'long') { T.hy = .27; T.knee = .25; T.FL.set(-.24, .13, .56); T.FR.set(.24, .13, .56); } if (kind === 'chair') { T.hy = 1.02 / K; T.FL.set(-.2, .58, .5); T.FR.set(.2, .58, .5); } }
-const gain = (o, x = 0) => { const l0 = level(); for (const k in o) S[k] = clamp(S[k] + o[k], 0, 100); S.exp += x; const l1 = level(); if (l1 > l0) { Sound.up(); burst('star', 10, headTop(.4), 2); setTimeout(() => gsay(`레벨 ${l1}\n나 더 예뻐져써`), 2600); } hud(); save(); };
+const gain = (o, x = 0) => { const l0 = level(); for (const k in o) S[k] = clamp(S[k] + o[k], 0, 100); S.exp += x; const l1 = level(); if (l1 > l0) { Sound.up(); burst('star', 10, headTop(.4), 2); setTimeout(() => { if (!visiting()) gsay(`레벨 ${l1}\n나 더 예뻐져써`); }, 2600); } hud(); save(); };
 const level = () => Math.floor(Math.sqrt(S.exp / 12)) + 1;
 const FC = [0, .75]; // 방 가운데
 

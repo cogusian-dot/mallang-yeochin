@@ -47,5 +47,9 @@ function* duoGame() {
       onB(() => C.expr('squeeze', 'wave')); bump(true); bs(pick(TEAM_L), 2.4); yield* wait(2.4, (e, dt) => { m.fight = .8; m.a1 = Math.max(0, .36 - e * .16); m.a2 = Math.max(0, .1 - e * .05); m.e2 = .06; step(e, dt); }); m.a1 = 0; if (!yumi) m.a2 = 0; m.on = false; m.b = 3; m.big = '전사..'; m.bigT = t; m.fight = 0; me(() => C.expr('wide', 'frown', { blush: .4 })); bump(false); gs('아 아깝다', 1.8); yield* play(2); m.big = ''; m.end = 'lose'; onB(() => C.expr('half', 'frown', { browA: 1 })); bump(true); bs('아;', 1.4); yield* play(1.6);
       me(() => { if (C.duoPh) C.duoPh.visible = false; }); duoBox.classList.remove('on'); bs('채현이가 안아주면 좋겠다', 2.8); yield* wait(2.5, e => { onB(() => { C.hands(-.3, .16, .5); C.T.lean = .16; C.T.hX = .22; }); onG(() => { C.T.hY = C === HOST ? .4 : -.4; C.expr('happy', 'smile', { blush: .9 }); }); }); me(() => C.reset()); yield* wait(.2); yield* cuddle(false); onB(() => { C.expr('happy', 'smile', { blush: 1 }); say('채현이가 안아주니까 다 풀렸어', 2.8); }); yield* wait(2.4);
     }
+    if (!BOY_HOST) { // 다 하고 나서 채현이가 재혁이한테 하는 말
+      me(() => C.reset()); yield* side(); yield* line('h', '재혁아\n나는 자기전에 와리하는거 좋아', 'love'); yield* line('h', '와리때문에 너랑 전화해서\n재혁이 목소리\n들을 수 있어 ㅎㅎ', 'giggle'); yield* wait(.5);
+      yield* line('h', '근데 내가 자꾸\n재혁이가 원하는대로\n안움직여줘서 미안해', 'sorry'); yield* line('g', '아냐 채랭이는 잘했어', 'love'); if (win) yield* cuddle(false);
+    }
   } finally { duoBox.classList.remove('on'); me(() => { if (C.duoPh) C.duoPh.visible = false; C.reset(); C.handK = 14; }); }
 }
